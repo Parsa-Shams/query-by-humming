@@ -8,16 +8,11 @@ env/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Office temporary & lock files
-~$*.docx
-~$*.xlsx
-~$*.pptx
-*.tmp
-
-# OS files
+# OS & editor files
 .DS_Store
 Thumbs.db
 desktop.ini
+*.tmp
 
 # ML datasets, audio, checkpoints & vector indexes
 data/

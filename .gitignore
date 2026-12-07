@@ -1,0 +1,42 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Office temporary & lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ML datasets, audio, checkpoints & vector indexes
+data/
+datasets/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.faiss
+
+# Secrets & Cloud credentials
+.env
+.env.*
+*service-account*.json
+*credentials*.json
+*.pem
+*.key

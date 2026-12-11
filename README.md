@@ -1,21 +1,37 @@
 # Query-by-Humming (Hum-to-Search)
 
-Undergraduate Final Bachelor's Project: designing and implementing a **Query-by-Humming (QbH)** music retrieval system (similar to Google Hum to Search) using **Deep Metric Learning** and **FAISS** vector search, benchmarked against a classical **F0 + DTW** baseline.
+A **Query-by-Humming (QbH)** music retrieval system (similar to Google Hum to Search) using **Deep Metric Learning** and **FAISS** vector search, benchmarked against a classical **$F_0$ + DTW** baseline.
+
+> Developed as an undergraduate Bachelor's final project, building on lessons from an earlier exact audio-fingerprinting project (`DemoShazam`).
 
 ---
 
-## Overview & Motivation
+## Problem & Motivation
 
-In an earlier project (`DemoShazam`, built in C# / .NET 8), exact spectral-peak audio fingerprinting (`STFT` + 32-bit anchor/target hashes + inverted index) was implemented for matching recorded clips of original tracks. While effective for exact audio matching, deterministic fingerprinting fails on human humming due to:
+Traditional audio-fingerprinting systems (such as Shazam-style `STFT` spectral-peak hashing) rely on exact time-frequency matches from the same studio recording. They fail when a user hums or whistles a melody due to three simultaneous domain shifts:
 
-1. **Modality / Timbre Gap:** Monophonic human humming or whistling vs. polyphonic studio recordings.
+1. **Modality & Timbre Gap:** Monophonic human humming vs. polyphonic studio tracks with accompaniment.
 2. **Pitch Shift (Key Variance):** Humans rarely hum in the exact original musical key.
-3. **Tempo Variations:** Natural speed fluctuations break fixed time-delta hashing.
+3. **Tempo Variations:** Natural timing fluctuations break fixed time-delta hashing.
 
-This project addresses that gap with a **two-stage scientific approach** in **Python 3.10+**:
+---
 
-1. **Classical Baseline (`pYIN / CREPE + DTW`):** Extract fundamental frequency ($F_0$) pitch contours and match sequences using Dynamic Time Warping (`DTW`) as an interpretable benchmark.
-2. **Modern Neural Pipeline (`CQT + Deep Metric Learning + FAISS`):** Map humming queries and reference songs into a shared latent embedding space (inspired by the ISMIR 2023 `CHAD` architecture using `CQT` / `CREPE` features, ResNet encoders, and Triplet/Contrastive Loss), then perform fast nearest-neighbor retrieval with **FAISS**.
+## Technical Approach
+
+The system follows a two-stage pipeline in **Python 3.10+**:
+
+1. **Classical Baseline (`pYIN / CREPE + DTW`):**
+   - Extract fundamental frequency ($F_0$) pitch contours from humming queries and reference melodies.
+   - Match key-normalized contours using subsequence **Dynamic Time Warping (`DTW`)** as an interpretable benchmark.
+2. **Neural Metric Learning + Vector Search (`CQT / CREPE + ResNet + FAISS`):**
+   - Map humming queries and polyphonic reference tracks into a shared embedding space using `CQT` / `CREPE` representations and a ResNet-based encoder trained with **Triplet / Contrastive Loss** (building on the ISMIR 2023 `CHAD` approach).
+   - Index track segment embeddings in **FAISS** for fast approximate nearest-neighbor retrieval.
+
+### Evaluation Metrics (MIREX QbH Standard)
+
+- **Top-K Hit Rate / Recall@K** (`Top-1`, `Top-5`, `Top-10`)
+- **Mean Reciprocal Rank (`MRR`)**
+- **Query Latency** (`DTW` vs. `FAISS`)
 
 ---
 
@@ -23,43 +39,25 @@ This project addresses that gap with a **two-stage scientific approach** in **Py
 
 ```text
 query-by-humming/
-├── 01-Research-and-Papers/
-│   ├── 2312.01092v1.pdf                  # Core paper: Amatov et al. (ISMIR 2023, CHAD)
-│   ├── papers-summary.md                 # Summary of core & supporting papers + Shazam comparison
-│   └── Literature-Review-Papers.md       # 5 peer-reviewed papers (SIGMOD/ICASSP/ISMIR) + BibTeX
-├── 02-Learning-Guides/
-│   └── 01-from-shazam-to-hum-to-search.md # Step-by-step conceptual guide from DemoShazam to QbH
-├── 03-Professor-Proposal/
-│   ├── Project-Proposal-QbH-v4.docx      # Final formatted university proposal (Persian)
-│   └── proposal-pitch.md                 # Architecture diagram, scope, metrics & 5-min pitch
-├── 04-Code-and-Cloud/
-│   ├── gcp-300-credit-plan.md            # GCP budget & architecture plan (Compute Engine, GCS, Cloud Run)
-│   └── required-gcp-access.md            # GCP setup, quotas, APIs & security checklist
-├── 05-Final-Report/
-│   └── .gitkeep                          # Placeholder for the final Bachelor's thesis report
+├── research/
+│   ├── 2312.01092v1.pdf      # Core reference paper: Amatov et al. (ISMIR 2023, CHAD)
+│   └── literature-review.md  # Curated MIR/QbH literature survey & BibTeX references
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## Planned Technical Stack
+## Planned Tech Stack
 
 - **Language:** Python 3.10+
 - **Audio & Pitch Extraction:** `librosa`, `torchaudio`, `pYIN`, `CREPE`
 - **Deep Learning & Vector Search:** `PyTorch`, `FAISS`
-- **Cloud Infrastructure (GCP):** Compute Engine (`NVIDIA T4` in `us-central1`), Cloud Storage, Cloud Run
-- **Demo / API:** `FastAPI` + web microphone interface
-
-### Evaluation Metrics (MIREX QbH Standard)
-
-- **Top-K Hit Rate / Recall@K** (`Top-1`, `Top-5`, `Top-10`)
-- **Mean Reciprocal Rank (`MRR`)**
-- **Query Latency** (classical `DTW` vs. `FAISS` vector search)
+- **Training & Serving:** Google Cloud Platform (`Compute Engine` with `NVIDIA T4`, `Cloud Storage`, `Cloud Run`), `FastAPI`
 
 ---
 
-## Core Literature References
+## Key References
 
 - **Amatov et al. (ISMIR 2023):** *A Semi-Supervised Deep Learning Approach to Dataset Collection for Query-by-Humming Task* — [arXiv:2312.01092](https://arxiv.org/abs/2312.01092) | [CHAD Repo](https://github.com/amanteur/CHAD)
 - **Zhu & Shasha (ACM SIGMOD 2003):** *Warping Indexes with Envelope Transforms for Query by Humming*
@@ -70,12 +68,9 @@ query-by-humming/
 
 ---
 
-## Project Roadmap
+## Roadmap
 
-- [x] Topic selection & primary paper approval (`ISMIR 2023 / CHAD`)
-- [x] Literature review & BibTeX bibliography compiled
-- [x] University proposal document finalized (`Project-Proposal-QbH-v4.docx`)
-- [x] GCP project setup & `NVIDIA T4` quota verified (`us-central1`)
-- [ ] Classical baseline implementation (`pYIN + DTW`) & evaluation harness
-- [ ] Neural metric learning pipeline (`CQT / CREPE + ResNet + FAISS`) on GCP
-- [ ] Live demo (`FastAPI`) & final Bachelor's thesis report (`05-Final-Report/`)
+- [x] Research foundation & literature survey (`research/`)
+- [ ] Classical baseline (`pYIN + DTW`) and MIREX evaluation harness
+- [ ] Neural metric learning pipeline (`CQT / CREPE + ResNet + FAISS`)
+- [ ] Microphone query API & demo (`FastAPI`)
